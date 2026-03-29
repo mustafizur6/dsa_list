@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Full Stack DSA Master List</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: system-ui, -apple-system, sans-serif; background: #f8f8f6; color: #1a1a1a; padding: 20px; }
+.wrap { max-width: 900px; margin: 0 auto; }
+h1 { font-size: 22px; font-weight: 600; margin-bottom: 4px; }
+.subtitle { font-size: 13px; color: #666; margin-bottom: 16px; }
+.stat-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+.stat { background: #efefed; border-radius: 8px; padding: 10px 12px; text-align: center; }
+.stat .n { font-size: 20px; font-weight: 600; }
+.stat .l { font-size: 11px; color: #888; margin-top: 2px; }
+.n-total { color: #1a1a1a; }
+.n-p1 { color: #3B6D11; }
+.n-p2 { color: #854F0B; }
+.progress-bar-wrap { height: 5px; background: #ddd; border-radius: 3px; margin-bottom: 6px; }
+.progress-bar { height: 5px; background: #639922; border-radius: 3px; transition: width .3s; }
+.prog-label { font-size: 12px; color: #888; margin-bottom: 10px; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: #666; margin-bottom: 12px; }
+.leg-item { display: flex; align-items: center; gap: 4px; }
+.top-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+.search { flex: 1; min-width: 160px; font-size: 13px; padding: 6px 10px; border-radius: 8px; border: 1px solid #ddd; background: #fff; color: #1a1a1a; outline: none; }
+.search:focus { border-color: #185FA5; }
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.fbtn { font-size: 12px; padding: 4px 10px; border-radius: 999px; border: 1px solid #ccc; background: #f0f0ee; color: #555; cursor: pointer; }
+.fbtn.on { background: #fff; color: #1a1a1a; border-color: #888; font-weight: 600; }
+.section { margin-bottom: 14px; border: 1px solid #e0e0de; border-radius: 12px; overflow: hidden; }
+.sec-head { display: flex; align-items: center; gap: 8px; padding: 9px 12px; background: #f0f0ee; border-bottom: 1px solid #e0e0de; cursor: pointer; user-select: none; }
+.sec-title { font-size: 13px; font-weight: 600; flex: 1; }
+.sec-count { font-size: 11px; color: #888; }
+.caret { font-size: 10px; color: #aaa; transition: transform .2s; display: inline-block; }
+.caret.open { transform: rotate(90deg); }
+table { width: 100%; border-collapse: collapse; }
+td, th { padding: 7px 12px; font-size: 13px; border-bottom: 1px solid #f0f0ee; vertical-align: middle; text-align: left; }
+th { font-size: 11px; font-weight: 600; color: #888; background: #fafaf8; }
+tr:last-child td { border-bottom: none; }
+.done-row { opacity: 0.4; }
+.done-row .prob-name { text-decoration: line-through; }
+.chk { width: 15px; height: 15px; cursor: pointer; accent-color: #3B6D11; }
+.prob-link { color: #1a1a1a; text-decoration: none; }
+.prob-link:hover { color: #185FA5; text-decoration: underline; }
+.badge { font-size: 11px; padding: 2px 7px; border-radius: 999px; display: inline-block; white-space: nowrap; font-weight: 500; }
+.Easy { background: #EAF3DE; color: #3B6D11; }
+.Medium { background: #FAEEDA; color: #854F0B; }
+.Hard { background: #FCEBEB; color: #A32D2D; }
+.p1 { background: #FCEBEB; color: #A32D2D; }
+.p2 { background: #FAEEDA; color: #854F0B; }
+.new-badge { background: #EEEDFE; color: #534AB7; font-size: 10px; padding: 2px 6px; border-radius: 999px; margin-left: 4px; }
+.tag-pill { font-size: 11px; padding: 2px 7px; border-radius: 999px; background: #f0f0ee; color: #555; border: 1px solid #e0e0de; white-space: nowrap; }
+.td-check { width: 32px; }
+.td-name { width: 42%; }
+.td-tag { width: 22%; }
+.td-diff { width: 14%; }
+.td-pri { width: 12%; }
+@media (max-width: 600px) {
+  .stat-row { grid-template-columns: repeat(2, 1fr); }
+  .td-tag { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Full Stack DSA Master List</h1>
+  <div class="subtitle">Complete preparation list for Full Stack Engineering roles · JS/TS focused</div>
+  <div class="stat-row" id="stats"></div>
+  <div class="progress-bar-wrap"><div class="progress-bar" id="pbar" style="width:0%"></div></div>
+  <div class="prog-label" id="prog-label">0 / 0 completed</div>
+  <div class="legend">
+    <span class="leg-item"><span class="badge p1">P1</span> Must solve</span>
+    <span class="leg-item"><span class="badge p2">P2</span> Important</span>
+    <span class="leg-item"><span class="new-badge">NEW</span> Added beyond original list</span>
+  </div>
+  <div class="top-bar">
+    <input class="search" placeholder="Search problems or patterns..." oninput="applyFilters()" id="search">
+    <div class="filters" id="filters"></div>
+  </div>
+  <div id="sections"></div>
+</div>
+<script>
+const SECTIONS = [
+  { id:'arrays', title:'Arrays', problems:[
+    { name:'Two Sum', diff:'Easy', pri:1, tag:'Hash Map', lc:'https://leetcode.com/problems/two-sum/' },
+    { name:'Remove Duplicates from Sorted Array', diff:'Easy', pri:1, tag:'Two Pointer', lc:'https://leetcode.com/problems/remove-duplicates-from-sorted-array/' },
+    { name:'Best Time to Buy and Sell Stock', diff:'Easy', pri:1, tag:'Greedy', lc:'https://leetcode.com/problems/best-time-to-buy-and-sell-stock/' },
+    { name:'Merge Sorted Array', diff:'Easy', pri:1, tag:'Two Pointer', lc:'https://leetcode.com/problems/merge-sorted-array/' },
+    { name:'Move Zeroes', diff:'Easy', pri:1, tag:'Two Pointer', lc:'https://leetcode.com/problems/move-zeroes/' },
+    { name:'Missing Number', diff:'Easy', pri:1, tag:'Math/XOR', lc:'https://leetcode.com/problems/missing-number/' },
+    { name:'Single Number', diff:'Easy', pri:1, tag:'Bit Manipulation', lc:'https://leetcode.com/problems/single-number/' },
+    { name:'Max Consecutive Ones', diff:'Easy', pri:2, tag:'Sliding Window', lc:'https://leetcode.com/problems/max-consecutive-ones/' },
+    { name:'Product of Array Except Self', diff:'Medium', pri:1, tag:'Prefix/Suffix', lc:'https://leetcode.com/problems/product-of-array-except-self/', isNew:true },
+    { name:'Find All Duplicates in Array', diff:'Medium', pri:2, tag:'Hash Map', lc:'https://leetcode.com/problems/find-all-duplicates-in-an-array/', isNew:true },
+    { name:'Sort Colors (Dutch Flag)', diff:'Medium', pri:1, tag:'Two Pointer', lc:'https://leetcode.com/problems/sort-colors/', isNew:true },
+  ]},
+  { id:'strings', title:'Strings', problems:[
+    { name:'Valid Palindrome', diff:'Easy', pri:1, tag:'Two Pointer', lc:'https://leetcode.com/problems/valid-palindrome/' },
+    { name:'Valid Anagram', diff:'Easy', pri:1, tag:'Hash Map', lc:'https://leetcode.com/problems/valid-anagram/' },
+    { name:'Longest Common Prefix', diff:'Easy', pri:1, tag:'String', lc:'https://leetcode.com/problems/longest-common-prefix/' },
+    { name:'Group Anagrams', diff:'Medium', pri:1, tag:'Hash Map', lc:'https://leetcode.com/problems/group-anagrams/' },
+    { name:'Isomorphic Strings', diff:'Easy', pri:1, tag:'Hash Map', lc:'https://leetcode.com/problems/isomorphic-strings/' },
+    { name:'Jewels and Stones', diff:'Easy', pri:2, tag:'Hash Set', lc:'https://leetcode.com/problems/jewels-and-stones/' },
+    { name:'Reverse Words in a String', diff:'Medium', pri:1, tag:'String', lc:'https://leetcode.com/problems/reverse-words-in-a-string/', isNew:true },
+    { name:'String to Integer (atoi)', diff:'Medium', pri:2, tag:'String', lc:'https://leetcode.com/problems/string-to-integer-atoi/', isNew:true },
+    { name:'Encode and Decode Strings', diff:'Medium', pri:2, tag:'String', lc:'https://leetcode.com/problems/encode-and-decode-strings/', isNew:true },
+  ]},
+  { id:'twoptr', title:'Two Pointers & Sliding Window', problems:[
+    { name:'Two Sum II (sorted)', diff:'Easy', pri:1, tag:'Two Pointer', lc:'https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/' },
+    { name:'Container with Most Water', diff:'Medium', pri:1, tag:'Two Pointer', lc:'https://leetcode.com/problems/container-with-most-water/' },
+    { name:'Three Sum', diff:'Medium', pri:1, tag:'Two Pointer', lc:'https://leetcode.com/problems/3sum/' },
+    { name:'Longest Substring Without Repeating Characters', diff:'Medium', pri:1, tag:'Sliding Window', lc:'https://leetcode.com/problems/longest-substring-without-repeating-characters/' },
+    { name:'Longest Repeating Character Replacement', diff:'Medium', pri:1, tag:'Sliding Window', lc:'https://leetcode.com/problems/longest-repeating-character-replacement/' },
+    { name:'Permutation in String', diff:'Medium', pri:1, tag:'Sliding Window', lc:'https://leetcode.com/problems/permutation-in-string/' },
+    { name:'Minimum Window Substring', diff:'Hard', pri:2, tag:'Sliding Window', lc:'https://leetcode.com/problems/minimum-window-substring/', isNew:true },
+    { name:'Trapping Rain Water', diff:'Hard', pri:2, tag:'Two Pointer', lc:'https://leetcode.com/problems/trapping-rain-water/' },
+    { name:'Is Subsequence', diff:'Easy', pri:1, tag:'Two Pointer', lc:'https://leetcode.com/problems/is-subsequence/' },
+  ]},
+  { id:'linkedlist', title:'Linked List', problems:[
+    { name:'Reverse Linked List', diff:'Easy', pri:1, tag:'Linked List', lc:'https://leetcode.com/problems/reverse-linked-list/' },
+    { name:'Linked List Cycle', diff:'Easy', pri:1, tag:'Fast/Slow Ptr', lc:'https://leetcode.com/problems/linked-list-cycle/' },
+    { name:'Middle of Linked List', diff:'Easy', pri:1, tag:'Fast/Slow Ptr', lc:'https://leetcode.com/problems/middle-of-the-linked-list/' },
+    { name:'Merge Two Sorted Lists', diff:'Easy', pri:1, tag:'Linked List', lc:'https://leetcode.com/problems/merge-two-sorted-lists/' },
+    { name:'Palindrome Linked List', diff:'Easy', pri:1, tag:'Fast/Slow Ptr', lc:'https://leetcode.com/problems/palindrome-linked-list/' },
+    { name:'Remove Nth Node From End', diff:'Medium', pri:1, tag:'Two Pointer', lc:'https://leetcode.com/problems/remove-nth-node-from-end-of-list/' },
+    { name:'Intersection of Two Linked Lists', diff:'Easy', pri:1, tag:'Two Pointer', lc:'https://leetcode.com/problems/intersection-of-two-linked-lists/' },
+    { name:'LRU Cache', diff:'Medium', pri:1, tag:'Design', lc:'https://leetcode.com/problems/lru-cache/', isNew:true },
+    { name:'Reorder List', diff:'Medium', pri:2, tag:'Linked List', lc:'https://leetcode.com/problems/reorder-list/', isNew:true },
+    { name:'Copy List with Random Pointer', diff:'Medium', pri:2, tag:'Hash Map', lc:'https://leetcode.com/problems/copy-list-with-random-pointer/', isNew:true },
+  ]},
+  { id:'stack', title:'Stack & Queue', problems:[
+    { name:'Valid Parentheses', diff:'Easy', pri:1, tag:'Stack', lc:'https://leetcode.com/problems/valid-parentheses/' },
+    { name:'Min Stack', diff:'Medium', pri:1, tag:'Stack Design', lc:'https://leetcode.com/problems/min-stack/' },
+    { name:'Evaluate Reverse Polish Notation', diff:'Medium', pri:1, tag:'Stack', lc:'https://leetcode.com/problems/evaluate-reverse-polish-notation/' },
+    { name:'Daily Temperatures', diff:'Medium', pri:1, tag:'Monotonic Stack', lc:'https://leetcode.com/problems/daily-temperatures/' },
+    { name:'Next Greater Element I', diff:'Easy', pri:1, tag:'Monotonic Stack', lc:'https://leetcode.com/problems/next-greater-element-i/' },
+    { name:'Implement Queue using Stacks', diff:'Easy', pri:1, tag:'Design', lc:'https://leetcode.com/problems/implement-queue-using-stacks/' },
+    { name:'Largest Rectangle in Histogram', diff:'Hard', pri:2, tag:'Monotonic Stack', lc:'https://leetcode.com/problems/largest-rectangle-in-histogram/', isNew:true },
+    { name:'Car Fleet', diff:'Medium', pri:2, tag:'Monotonic Stack', lc:'https://leetcode.com/problems/car-fleet/', isNew:true },
+  ]},
+  { id:'bsearch', title:'Binary Search', problems:[
+    { name:'Binary Search', diff:'Easy', pri:1, tag:'Binary Search', lc:'https://leetcode.com/problems/binary-search/', isNew:true },
+    { name:'Search in Rotated Sorted Array', diff:'Medium', pri:1, tag:'Binary Search', lc:'https://leetcode.com/problems/search-in-rotated-sorted-array/' },
+    { name:'Find Minimum in Rotated Sorted Array', diff:'Medium', pri:1, tag:'Binary Search', lc:'https://leetcode.com/problems/find-minimum-in-rotated-sorted-array/' },
+    { name:'Find Peak Element', diff:'Medium', pri:1, tag:'Binary Search', lc:'https://leetcode.com/problems/find-peak-element/' },
+    { name:'First Bad Version', diff:'Easy', pri:1, tag:'Binary Search', lc:'https://leetcode.com/problems/first-bad-version/' },
+    { name:'Search a 2D Matrix', diff:'Medium', pri:1, tag:'Binary Search', lc:'https://leetcode.com/problems/search-a-2d-matrix/', isNew:true },
+    { name:'Koko Eating Bananas', diff:'Medium', pri:2, tag:'Binary Search', lc:'https://leetcode.com/problems/koko-eating-bananas/', isNew:true },
+  ]},
+  { id:'btree', title:'Binary Tree', problems:[
+    { name:'Invert Binary Tree', diff:'Easy', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/invert-binary-tree/' },
+    { name:'Maximum Depth of Binary Tree', diff:'Easy', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/maximum-depth-of-binary-tree/' },
+    { name:'Diameter of Binary Tree', diff:'Easy', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/diameter-of-binary-tree/' },
+    { name:'Symmetric Tree', diff:'Easy', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/symmetric-tree/' },
+    { name:'Same Tree', diff:'Easy', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/same-tree/' },
+    { name:'Lowest Common Ancestor of Binary Tree', diff:'Medium', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-tree/' },
+    { name:'Binary Tree Level Order Traversal', diff:'Medium', pri:1, tag:'BFS', lc:'https://leetcode.com/problems/binary-tree-level-order-traversal/' },
+    { name:'Binary Tree Right Side View', diff:'Medium', pri:1, tag:'BFS', lc:'https://leetcode.com/problems/binary-tree-right-side-view/' },
+    { name:'Path Sum', diff:'Easy', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/path-sum/' },
+    { name:'Subtree of Another Tree', diff:'Easy', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/subtree-of-another-tree/' },
+    { name:'Balanced Binary Tree', diff:'Easy', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/balanced-binary-tree/' },
+    { name:'Construct Binary Tree from Preorder and Inorder', diff:'Medium', pri:2, tag:'DFS', lc:'https://leetcode.com/problems/construct-binary-tree-from-preorder-and-inorder-traversal/', isNew:true },
+  ]},
+  { id:'bst', title:'Binary Search Tree', problems:[
+    { name:'Valid Binary Search Tree', diff:'Medium', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/validate-binary-search-tree/' },
+    { name:'Kth Smallest Element in BST', diff:'Medium', pri:1, tag:'Inorder', lc:'https://leetcode.com/problems/kth-smallest-element-in-a-bst/' },
+    { name:'Lowest Common Ancestor of BST', diff:'Medium', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/lowest-common-ancestor-of-a-binary-search-tree/' },
+    { name:'Insert into a BST', diff:'Medium', pri:1, tag:'BST', lc:'https://leetcode.com/problems/insert-into-a-binary-search-tree/' },
+    { name:'Delete Node in a BST', diff:'Medium', pri:2, tag:'BST', lc:'https://leetcode.com/problems/delete-node-in-a-bst/', isNew:true },
+  ]},
+  { id:'heap', title:'Heap / Priority Queue', problems:[
+    { name:'Kth Largest Element in Array', diff:'Medium', pri:1, tag:'Heap', lc:'https://leetcode.com/problems/kth-largest-element-in-an-array/' },
+    { name:'Top K Frequent Elements', diff:'Medium', pri:1, tag:'Heap + Map', lc:'https://leetcode.com/problems/top-k-frequent-elements/' },
+    { name:'Last Stone Weight', diff:'Easy', pri:1, tag:'Heap', lc:'https://leetcode.com/problems/last-stone-weight/' },
+    { name:'Task Scheduler', diff:'Medium', pri:2, tag:'Heap + Greedy', lc:'https://leetcode.com/problems/task-scheduler/' },
+    { name:'Find Median from Data Stream', diff:'Hard', pri:2, tag:'Two Heaps', lc:'https://leetcode.com/problems/find-median-from-data-stream/', isNew:true },
+  ]},
+  { id:'backtrack', title:'Backtracking', problems:[
+    { name:'Subsets', diff:'Medium', pri:1, tag:'Backtracking', lc:'https://leetcode.com/problems/subsets/' },
+    { name:'Permutations', diff:'Medium', pri:1, tag:'Backtracking', lc:'https://leetcode.com/problems/permutations/' },
+    { name:'Combinations', diff:'Medium', pri:1, tag:'Backtracking', lc:'https://leetcode.com/problems/combinations/' },
+    { name:'Combination Sum', diff:'Medium', pri:1, tag:'Backtracking', lc:'https://leetcode.com/problems/combination-sum/' },
+    { name:'Word Search', diff:'Medium', pri:1, tag:'Backtracking', lc:'https://leetcode.com/problems/word-search/' },
+    { name:'Letter Combinations of Phone Number', diff:'Medium', pri:1, tag:'Backtracking', lc:'https://leetcode.com/problems/letter-combinations-of-a-phone-number/' },
+    { name:'Generate Parentheses', diff:'Medium', pri:1, tag:'Backtracking', lc:'https://leetcode.com/problems/generate-parentheses/', isNew:true },
+    { name:'Palindrome Partitioning', diff:'Medium', pri:2, tag:'Backtracking', lc:'https://leetcode.com/problems/palindrome-partitioning/' },
+  ]},
+  { id:'greedy', title:'Greedy', problems:[
+    { name:'Merge Intervals', diff:'Medium', pri:1, tag:'Intervals', lc:'https://leetcode.com/problems/merge-intervals/' },
+    { name:'Insert Interval', diff:'Medium', pri:1, tag:'Intervals', lc:'https://leetcode.com/problems/insert-interval/' },
+    { name:'Non-overlapping Intervals', diff:'Medium', pri:1, tag:'Intervals', lc:'https://leetcode.com/problems/non-overlapping-intervals/' },
+    { name:'Best Time to Buy and Sell Stock II', diff:'Medium', pri:1, tag:'Greedy', lc:'https://leetcode.com/problems/best-time-to-buy-and-sell-stock-ii/' },
+    { name:'Partition Labels', diff:'Medium', pri:1, tag:'Greedy', lc:'https://leetcode.com/problems/partition-labels/' },
+    { name:'Meeting Rooms II', diff:'Medium', pri:1, tag:'Intervals + Heap', lc:'https://leetcode.com/problems/meeting-rooms-ii/', isNew:true },
+    { name:'Jump Game', diff:'Medium', pri:1, tag:'Greedy', lc:'https://leetcode.com/problems/jump-game/', isNew:true },
+  ]},
+  { id:'dp', title:'Dynamic Programming', problems:[
+    { name:'Climbing Stairs', diff:'Easy', pri:1, tag:'1D DP', lc:'https://leetcode.com/problems/climbing-stairs/' },
+    { name:'House Robber', diff:'Medium', pri:1, tag:'1D DP', lc:'https://leetcode.com/problems/house-robber/' },
+    { name:'House Robber II', diff:'Medium', pri:1, tag:'1D DP', lc:'https://leetcode.com/problems/house-robber-ii/' },
+    { name:'Coin Change', diff:'Medium', pri:1, tag:'1D DP', lc:'https://leetcode.com/problems/coin-change/' },
+    { name:'Longest Increasing Subsequence', diff:'Medium', pri:1, tag:'1D DP', lc:'https://leetcode.com/problems/longest-increasing-subsequence/' },
+    { name:'Maximum Subarray (Kadane\'s)', diff:'Easy', pri:1, tag:'1D DP', lc:'https://leetcode.com/problems/maximum-subarray/' },
+    { name:'Longest Palindromic Substring', diff:'Medium', pri:1, tag:'2D DP', lc:'https://leetcode.com/problems/longest-palindromic-substring/' },
+    { name:'Unique Paths', diff:'Medium', pri:1, tag:'2D DP', lc:'https://leetcode.com/problems/unique-paths/' },
+    { name:'Word Break', diff:'Medium', pri:1, tag:'1D DP', lc:'https://leetcode.com/problems/word-break/' },
+    { name:'Decode Ways', diff:'Medium', pri:2, tag:'1D DP', lc:'https://leetcode.com/problems/decode-ways/' },
+    { name:'Longest Common Subsequence', diff:'Medium', pri:2, tag:'2D DP', lc:'https://leetcode.com/problems/longest-common-subsequence/', isNew:true },
+    { name:'Edit Distance', diff:'Medium', pri:2, tag:'2D DP', lc:'https://leetcode.com/problems/edit-distance/', isNew:true },
+  ]},
+  { id:'graphs', title:'Graphs', problems:[
+    { name:'Number of Islands', diff:'Medium', pri:1, tag:'DFS/BFS Grid', lc:'https://leetcode.com/problems/number-of-islands/', isNew:true },
+    { name:'Clone Graph', diff:'Medium', pri:1, tag:'BFS + HashMap', lc:'https://leetcode.com/problems/clone-graph/' },
+    { name:'Pacific Atlantic Water Flow', diff:'Medium', pri:2, tag:'DFS/BFS Grid', lc:'https://leetcode.com/problems/pacific-atlantic-water-flow/', isNew:true },
+    { name:'Find if Path Exists in Graph', diff:'Easy', pri:1, tag:'BFS/DFS', lc:'https://leetcode.com/problems/find-if-path-exists-in-graph/' },
+    { name:'Detect Cycle in Graph', diff:'Medium', pri:1, tag:'DFS', lc:'https://leetcode.com/problems/detect-cycles-in-2d-grid/' },
+    { name:'Topological Sort / Course Schedule', diff:'Medium', pri:1, tag:'Topo Sort', lc:'https://leetcode.com/problems/course-schedule/', isNew:true },
+    { name:'Rotting Oranges', diff:'Medium', pri:1, tag:'BFS Multi-source', lc:'https://leetcode.com/problems/rotting-oranges/' },
+    { name:'Walls and Gates', diff:'Medium', pri:2, tag:'BFS Multi-source', lc:'https://leetcode.com/problems/walls-and-gates/', isNew:true },
+  ]},
+  { id:'design', title:'System Design Coding', problems:[
+    { name:'Design HashMap', diff:'Easy', pri:1, tag:'Design', lc:'https://leetcode.com/problems/design-hashmap/', isNew:true },
+    { name:'LRU Cache', diff:'Medium', pri:1, tag:'Design', lc:'https://leetcode.com/problems/lru-cache/', isNew:true },
+    { name:'Design Twitter / Feed', diff:'Medium', pri:2, tag:'Design + Heap', lc:'https://leetcode.com/problems/design-twitter/', isNew:true },
+    { name:'Insert Delete GetRandom O(1)', diff:'Medium', pri:2, tag:'Design + Math', lc:'https://leetcode.com/problems/insert-delete-getrandom-o1/', isNew:true },
+  ]},
+];
+
+const FILTERS = ['All','P1 Only','P2 Only','New Only','Easy','Medium','Hard'];
+let activeFilter = 'All';
+let checked = {};
+try { checked = JSON.parse(localStorage.getItem('dsa_checked_v2')||'{}'); } catch(e){}
+function save() { try { localStorage.setItem('dsa_checked_v2', JSON.stringify(checked)); } catch(e){} }
+function allProblems() { return SECTIONS.flatMap(s => s.problems.map(p => ({...p, sid:s.id}))); }
+
+function updateStats() {
+  const all = allProblems();
+  const total = all.length;
+  const p1 = all.filter(p=>p.pri===1).length;
+  const p2 = all.filter(p=>p.pri===2).length;
+  const done = all.filter(p=>checked[p.sid+'::'+p.name]).length;
+  document.getElementById('stats').innerHTML = `
+    <div class="stat"><div class="n n-total">${total}</div><div class="l">Total problems</div></div>
+    <div class="stat"><div class="n n-p1">${p1}</div><div class="l">Must solve (P1)</div></div>
+    <div class="stat"><div class="n n-p2">${p2}</div><div class="l">Important (P2)</div></div>
+    <div class="stat"><div class="n n-total">${done}</div><div class="l">Completed</div></div>`;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('pbar').style.width = pct+'%';
+  document.getElementById('prog-label').textContent = `${done} / ${total} completed (${pct}%)`;
+}
+
+function buildFilters() {
+  document.getElementById('filters').innerHTML = FILTERS.map(f =>
+    `<button class="fbtn${f===activeFilter?' on':''}" onclick="setFilter('${f}')">${f}</button>`).join('');
+}
+
+function setFilter(f) { activeFilter=f; buildFilters(); renderSections(); }
+function applyFilters() { renderSections(); }
+
+function matchesFilter(p) {
+  const q = document.getElementById('search').value.toLowerCase();
+  if (q && !p.name.toLowerCase().includes(q) && !p.tag.toLowerCase().includes(q)) return false;
+  if (activeFilter==='P1 Only') return p.pri===1;
+  if (activeFilter==='P2 Only') return p.pri===2;
+  if (activeFilter==='New Only') return !!p.isNew;
+  if (activeFilter==='Easy') return p.diff==='Easy';
+  if (activeFilter==='Medium') return p.diff==='Medium';
+  if (activeFilter==='Hard') return p.diff==='Hard';
+  return true;
+}
+
+function renderSections() {
+  const container = document.getElementById('sections');
+  container.innerHTML = '';
+  SECTIONS.forEach(sec => {
+    const probs = sec.problems.filter(p=>matchesFilter(p));
+    if (!probs.length) return;
+    const div = document.createElement('div');
+    div.className = 'section';
+    const doneCount = sec.problems.filter(p=>checked[sec.id+'::'+p.name]).length;
+    const rows = probs.map(p => {
+      const key = sec.id+'::'+p.name;
+      const done = !!checked[key];
+      return `<tr class="${done?'done-row':''}">
+        <td class="td-check"><input class="chk" type="checkbox" ${done?'checked':''} onchange="toggle('${key}',this.checked)"></td>
+        <td class="td-name"><a class="prob-link prob-name" href="${p.lc}" target="_blank">${p.name}</a>${p.isNew?'<span class="new-badge">NEW</span>':''}</td>
+        <td class="td-tag"><span class="tag-pill">${p.tag}</span></td>
+        <td class="td-diff"><span class="badge ${p.diff}">${p.diff}</span></td>
+        <td class="td-pri"><span class="badge p${p.pri}">P${p.pri}</span></td>
+      </tr>`;
+    }).join('');
+    div.innerHTML = `
+      <div class="sec-head" onclick="toggleSec('${sec.id}')">
+        <span class="caret open" id="caret-${sec.id}">&#9654;</span>
+        <span class="sec-title">${sec.title}</span>
+        <span class="sec-count">${doneCount}/${sec.problems.length} done &nbsp;·&nbsp; ${probs.length} shown</span>
+      </div>
+      <div id="body-${sec.id}">
+        <table><thead><tr>
+          <th class="td-check"></th>
+          <th class="td-name">Problem</th>
+          <th class="td-tag">Pattern</th>
+          <th class="td-diff">Difficulty</th>
+          <th class="td-pri">Priority</th>
+        </tr></thead><tbody>${rows}</tbody></table>
+      </div>`;
+    container.appendChild(div);
+  });
+}
+
+function toggle(key, val) {
+  checked[key] = val; save(); updateStats(); renderSections();
+}
+function toggleSec(id) {
+  const b = document.getElementById('body-'+id);
+  const c = document.getElementById('caret-'+id);
+  const h = b.style.display==='none';
+  b.style.display = h?'':'none';
+  c.classList.toggle('open', h);
+}
+
+buildFilters(); renderSections(); updateStats();
+</script>
+</body>
+</html>
